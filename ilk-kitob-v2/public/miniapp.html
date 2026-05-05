@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>Ilk Kitob Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Merriweather:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:var(--tg-bg-color,#1C1F3A);
+  --bg2:var(--tg-secondary-bg-color,#252849);
+  --text:var(--tg-text-color,#E8EAFF);
+  --hint:var(--tg-hint-color,#8B90C4);
+  --link:var(--tg-link-color,#6C8EFF);
+  --btn:var(--tg-button-color,#6C8EFF);
+  --btn-text:var(--tg-button-text-color,#fff);
+  --accent:#6C8EFF;--accent2:#A78BFA;--gold:#F5C542;
+  --red:#FF5C7A;--green:#4ADE80;--orange:#FB923C;
+  --border:rgba(255,255,255,.1);--card:rgba(255,255,255,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* HEADER */
+.header{background:var(--bg2);border-bottom:1px solid var(--border);padding:.9rem 1rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.header-logo{display:flex;align-items:center;gap:.5rem;font-family:'Merriweather',serif;font-weight:700;font-size:1rem}
+.header-logo-icon{background:linear-gradient(135deg,var(--accent),var(--accent2));width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-size:.85rem}
+.header-right{display:flex;align-items:center;gap:.5rem}
+.icon-btn{background:var(--card);border:none;color:var(--text);width:32px;height:32px;border-radius:8px;cursor:pointer;display:grid;place-items:center;font-size:1rem;border:1px solid var(--border)}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.bnav-item{display:flex;flex-direction:column;align-items:center;padding:.55rem .25rem;cursor:pointer;font-size:.65rem;font-weight:700;color:var(--hint);transition:color .15s;border:none;background:transparent;font-family:'Nunito',sans-serif}
+.bnav-item.active{color:var(--accent)}
+.bnav-icon{font-size:1.3rem;margin-bottom:.15rem}
+
+/* PAGES */
+.page{display:none;padding:1rem;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* HOME */
+.lang-bar{display:flex;gap:.4rem;margin-bottom:1rem}
+.lang-btn{flex:1;padding:.4rem;border-radius:8px;border:1.5px solid var(--border);background:transparent;color:var(--hint);font-family:'Nunito',sans-serif;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .15s}
+.lang-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.section-title{font-family:'Merriweather',serif;font-size:.95rem;font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem}
+
+/* TOP BOOKS CAROUSEL */
+.top-scroll{display:flex;gap:.75rem;overflow-x:auto;padding-bottom:.5rem;scrollbar-width:none}
+.top-scroll::-webkit-scrollbar{display:none}
+.top-card{flex-shrink:0;width:110px;cursor:pointer}
+.top-cover{width:110px;height:155px;border-radius:6px 12px 12px 6px;position:relative;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.top-cover::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:rgba(0,0,0,.3);z-index:1}
+.top-cover-overlay{position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.07),transparent)}
+.top-cover-txt{position:relative;z-index:2;font-family:'Merriweather',serif;font-size:.65rem;font-weight:700;color:rgba(255,255,255,.9);text-align:center;padding:.5rem .35rem;line-height:1.3;height:100%;display:flex;align-items:center;justify-content:center}
+.top-info{margin-top:.4rem}
+.top-title{font-size:.72rem;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.top-price{font-size:.72rem;color:var(--accent);font-weight:700;margin-top:.2rem}
+
+/* BOOK GRID */
+.books-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.book-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .18s}
+.book-card:active{transform:scale(.97)}
+.book-cover{aspect-ratio:2/3;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.book-cover::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:rgba(0,0,0,.3);z-index:1}
+.book-cover-img{width:100%;height:100%;object-fit:cover}
+.book-cover-txt{position:relative;z-index:2;font-family:'Merriweather',serif;font-size:.68rem;font-weight:700;color:rgba(255,255,255,.92);text-align:center;padding:.75rem .5rem;line-height:1.3}
+.book-body{padding:.65rem .75rem}
+.book-cat{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:.2rem}
+.book-name{font-weight:800;font-size:.78rem;line-height:1.3;margin-bottom:.15rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.book-author{font-size:.65rem;color:var(--hint);margin-bottom:.4rem}
+.book-footer{display:flex;align-items:center;justify-content:space-between}
+.book-price{font-size:.78rem;font-weight:700;color:var(--accent)}
+.book-rating{font-size:.65rem;color:var(--gold)}
+.btn-add{width:100%;margin-top:.5rem;background:rgba(108,142,255,.15);color:var(--accent);border:1px solid rgba(108,142,255,.25);padding:.45rem;border-radius:7px;font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-add:active{background:var(--accent);color:#fff}
+
+/* SEARCH BAR */
+.search-bar{position:relative;margin-bottom:1rem}
+.search-bar svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--hint)}
+.search-input{width:100%;padding:.6rem .9rem .6rem 2.2rem;background:var(--card);border:1px solid var(--border);border-radius:10px;font-family:'Nunito',sans-serif;font-size:.85rem;color:var(--text);outline:none}
+.search-input::placeholder{color:var(--hint)}
+
+/* FILTER PILLS */
+.filter-pills{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.35rem;margin-bottom:.75rem;scrollbar-width:none}
+.filter-pills::-webkit-scrollbar{display:none}
+.fpill{flex-shrink:0;padding:.3rem .75rem;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--hint);font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s}
+.fpill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ORDERS PAGE */
+.order-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem;margin-bottom:.75rem}
+.order-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.order-id{font-family:'Merriweather',serif;font-size:.8rem;font-weight:700;color:var(--accent)}
+.order-date{font-size:.68rem;color:var(--hint)}
+.order-items{font-size:.75rem;color:var(--hint);margin-bottom:.4rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.order-footer{display:flex;align-items:center;justify-content:space-between}
+.order-price{font-weight:700;font-size:.85rem}
+.status-badge{font-size:.65rem;font-weight:700;padding:.2rem .6rem;border-radius:20px}
+.s-pending{background:rgba(251,146,60,.15);color:var(--orange)}
+.s-processing{background:rgba(108,142,255,.15);color:var(--accent)}
+.s-shipped{background:rgba(167,139,250,.15);color:var(--accent2)}
+.s-completed{background:rgba(74,222,128,.15);color:var(--green)}
+.s-cancelled{background:rgba(255,92,122,.15);color:var(--red)}
+
+/* LOYALTY */
+.loyalty-card{background:linear-gradient(135deg,rgba(108,142,255,.15),rgba(167,139,250,.15));border:1px solid rgba(108,142,255,.25);border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.loyalty-title{font-family:'Merriweather',serif;font-size:.95rem;font-weight:700;margin-bottom:.5rem}
+.loyalty-nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;margin-bottom:.75rem}
+.ln-item{text-align:center}
+.ln-val{font-family:'Merriweather',serif;font-size:1.4rem;font-weight:700;color:var(--accent);display:block}
+.ln-lbl{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--hint)}
+.progress-bar-wrap{background:rgba(255,255,255,.08);border-radius:10px;height:8px;overflow:hidden;margin-bottom:.4rem}
+.progress-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+.progress-label{font-size:.7rem;color:var(--hint);text-align:center}
+
+/* LEADERBOARD */
+.lb-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.75rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.75rem}
+.lb-rank{font-family:'Merriweather',serif;font-size:1.1rem;font-weight:700;width:28px;text-align:center;flex-shrink:0}
+.lb-info{flex:1}
+.lb-name{font-weight:700;font-size:.82rem}
+.lb-books{font-size:.7rem;color:var(--hint)}
+.lb-spent{font-size:.72rem;font-weight:700;color:var(--accent)}
+
+/* PROFILE */
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:.75rem;text-align:center}
+.profile-avatar{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:grid;place-items:center;font-size:1.8rem;margin:0 auto .75rem}
+.profile-name{font-family:'Merriweather',serif;font-size:1.1rem;font-weight:700;margin-bottom:.2rem}
+.profile-phone{font-size:.82rem;color:var(--hint)}
+.btn-full{width:100%;padding:.65rem;border-radius:10px;border:none;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .18s;margin-bottom:.5rem}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 12px rgba(108,142,255,.3)}
+.btn-secondary{background:var(--card);color:var(--text);border:1px solid var(--border) !important}
+.btn-danger{background:rgba(255,92,122,.1);color:var(--red);border:1px solid rgba(255,92,122,.2) !important}
+
+/* THEME SWITCHER */
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem}
+.theme-option{border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid transparent;transition:all .18s;aspect-ratio:16/9}
+.theme-option.selected{border-color:var(--accent)}
+.theme-preview{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+
+/* BOOK DETAIL SHEET */
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet-overlay.open{opacity:1;pointer-events:all}
+.sheet{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-radius:20px 20px 0 0;max-height:88vh;overflow-y:auto;z-index:201;transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.sheet.open{transform:translateY(0)}
+.sheet-handle{width:36px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;margin:10px auto 0}
+.sheet-body{padding:1rem 1.25rem 1.5rem}
+.sheet-cover{width:120px;height:170px;border-radius:6px 12px 12px 6px;margin-bottom:1rem;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.sheet-cover::before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:rgba(0,0,0,.3);z-index:1}
+.sheet-cover-txt{position:relative;z-index:2;font-family:'Merriweather',serif;font-size:.75rem;font-weight:700;color:rgba(255,255,255,.9);text-align:center;padding:.75rem .5rem;line-height:1.3;height:100%;display:flex;align-items:center;justify-content:center}
+.sheet-title{font-family:'Merriweather',serif;font-size:1.1rem;font-weight:700;line-height:1.2;margin-bottom:.25rem}
+.sheet-author{font-size:.82rem;color:var(--hint);margin-bottom:.5rem}
+.sheet-desc{font-size:.82rem;color:var(--hint);line-height:1.65;border-left:3px solid var(--accent);padding-left:.75rem;margin:.75rem 0}
+.sheet-price{font-family:'Merriweather',serif;font-size:1.4rem;font-weight:700;color:var(--accent);margin-bottom:.25rem}
+.sheet-stock{font-size:.72rem;color:var(--green);font-weight:600;margin-bottom:.75rem}
+.qty-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+.qty-btn{width:32px;height:32px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:1rem;cursor:pointer;display:grid;place-items:center;color:var(--text)}
+.qty-val{font-weight:700;font-size:.95rem;min-width:22px;text-align:center}
+.sheet-stars{display:flex;gap:.25rem;color:var(--gold);font-size:.9rem;margin-bottom:.5rem}
+
+/* AUTH SHEET */
+.auth-form{padding:0}
+.form-group{margin-bottom:.85rem}
+.form-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--hint);display:block;margin-bottom:.3rem}
+.form-input{width:100%;padding:.6rem .85rem;background:var(--card);border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:.88rem;color:var(--text);outline:none}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--hint)}
+.auth-switch{text-align:center;font-size:.78rem;color:var(--hint);margin-top:.75rem}
+.auth-switch span{color:var(--accent);cursor:pointer;font-weight:700}
+
+/* CHECKOUT SHEET */
+.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:1.2rem;text-align:center;cursor:pointer;margin-bottom:.75rem;background:var(--card)}
+.upload-zone p{font-size:.78rem;color:var(--hint);margin-top:.3rem}
+.upload-preview{max-width:120px;border-radius:6px;display:none;margin:.4rem auto 0}
+.region-select{width:100%;padding:.6rem .85rem;background:var(--card);border:1.5px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:.85rem;color:var(--text);outline:none;margin-bottom:.6rem}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--hint)}
+.empty-icon{font-size:3rem;margin-bottom:.75rem}
+.empty-txt{font-size:.85rem}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg2);color:var(--text);padding:.65rem 1.2rem;border-radius:10px;font-size:.8rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);border-left:4px solid var(--accent);opacity:0;transition:all .25s;z-index:300;white-space:nowrap;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{border-left-color:var(--green)}
+.toast.err{border-left-color:var(--red)}
+
+/* CART BADGE */
+.cart-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:.58rem;font-weight:700;width:15px;height:15px;border-radius:50%;display:none;place-items:center}
+
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    <div class="header-logo-icon">📚</div>
+    Ilk Kitob
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="showPage('cart')" style="position:relative">
+      🛒
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div class="page active" id="homePage">
+  <!-- Lang switcher -->
+  <div class="lang-bar" id="langBar">
+    <button class="lang-btn active" onclick="setLang('uz',this)">🇺🇿 UZ</button>
+    <button class="lang-btn" onclick="setLang('ru',this)">🇷🇺 RU</button>
+    <button class="lang-btn" onclick="setLang('en',this)">🇺🇸 EN</button>
+  </div>
+
+  <!-- Top Books -->
+  <div class="section-title">🔥 <span data-t="top_books">Top kitoblar</span></div>
+  <div class="top-scroll" id="topScroll"><div style="padding:1rem;color:var(--hint);font-size:.8rem">Yuklanmoqda...</div></div>
+
+  <div style="height:1.25rem"></div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="search-input" id="searchInput" placeholder="Kitob yoki muallif..." oninput="filterBooks()"/>
+  </div>
+
+  <!-- Filter pills -->
+  <div class="filter-pills" id="filterPills">
+    <button class="fpill active" onclick="setCat('all',this)" data-t="all">Barchasi</button>
+  </div>
+
+  <!-- Books grid -->
+  <div class="books-grid" id="booksGrid">
+    <div style="grid-column:1/-1;text-align:center;padding:2rem"><div class="spinner" style="margin:0 auto"></div></div>
+  </div>
+</div>
+
+<!-- ORDERS PAGE -->
+<div class="page" id="ordersPage">
+  <div class="section-title">📦 <span data-t="my_orders">Buyurtmalarim</span></div>
+  <div id="ordersContent">
+    <div class="empty-state"><div class="empty-icon">📦</div><div class="empty-txt">Yuklanmoqda...</div></div>
+  </div>
+</div>
+
+<!-- LEADERBOARD PAGE -->
+<div class="page" id="leaderPage">
+  <div class="section-title">🏆 <span data-t="leaderboard">Reyting</span></div>
+  <div id="leaderContent">
+    <div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-txt">Yuklanmoqda...</div></div>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="profilePage">
+  <div id="profileContent">
+    <div class="empty-state"><div class="empty-icon">👤</div><div class="empty-txt">Yuklanmoqda...</div></div>
+  </div>
+</div>
+
+<!-- CART PAGE -->
+<div class="page" id="cartPage">
+  <div class="section-title">🛒 <span data-t="cart">Savat</span></div>
+  <div id="cartContent"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bnav-item active" onclick="showPage('home')"><span class="bnav-icon">🏠</span><span data-t="home">Bosh sahifa</span></button>
+  <button class="bnav-item" onclick="showPage('orders')"><span class="bnav-icon">📦</span><span data-t="orders">Buyurtmalar</span></button>
+  <button class="bnav-item" onclick="showPage('leader')"><span class="bnav-icon">🏆</span><span data-t="rating">Reyting</span></button>
+  <button class="bnav-item" onclick="showPage('profile')"><span class="bnav-icon">👤</span><span data-t="profile">Profil</span></button>
+</div>
+
+<!-- BOOK DETAIL SHEET -->
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet()"></div>
+<div class="sheet" id="bookSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<!-- AUTH SHEET -->
+<div class="sheet-overlay" id="authOverlay" onclick="closeAuth()"></div>
+<div class="sheet" id="authSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-body" id="authBody"></div>
+</div>
+
+<!-- CHECKOUT SHEET -->
+<div class="sheet-overlay" id="checkoutOverlay" onclick="closeCheckout()"></div>
+<div class="sheet" id="checkoutSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-body" id="checkoutBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Translations ─────────────────────────────────────────────────────
+const T = {
+  uz: { top_books:'Top kitoblar', my_orders:'Buyurtmalarim', leaderboard:'Reyting', cart:'Savat', home:'Asosiy', orders:'Buyurtmalar', rating:'Reyting', profile:'Profil', all:'Barchasi', add_cart:'+ Savat', login:'Kirish', register:"Ro'yxat", logout:'Chiqish', total:'Jami', checkout:"Buyurtma berish", name:'Ism Familiya', phone:'Telefon', region:'Viloyat', city:'Shahar', address:'Manzil', pay_screenshot:"To'lov skrinshoti", submit:"Tasdiqlash", cancel:'Bekor', bonus_title:'Bonuslar', bought:'Sotib olingan', free_books:'Tekin kitob', next_free:'Keyingi tekin kitobgacha', theme:'Mavzu', empty_orders:"Hali buyurtma yo'q", empty_cart:"Savat bo'sh" },
+  ru: { top_books:'Топ книги', my_orders:'Мои заказы', leaderboard:'Рейтинг', cart:'Корзина', home:'Главная', orders:'Заказы', rating:'Рейтинг', profile:'Профиль', all:'Все', add_cart:'+ Корзина', login:'Войти', register:'Регистрация', logout:'Выйти', total:'Итого', checkout:'Оформить заказ', name:'Имя Фамилия', phone:'Телефон', region:'Область', city:'Город', address:'Адрес', pay_screenshot:'Скриншот оплаты', submit:'Подтвердить', cancel:'Отмена', bonus_title:'Бонусы', bought:'Куплено', free_books:'Бесплатных книг', next_free:'До следующей бесплатной', theme:'Тема', empty_orders:'Нет заказов', empty_cart:'Корзина пуста' },
+  en: { top_books:'Top Books', my_orders:'My Orders', leaderboard:'Leaderboard', cart:'Cart', home:'Home', orders:'Orders', rating:'Rating', profile:'Profile', all:'All', add_cart:'+ Cart', login:'Login', register:'Register', logout:'Logout', total:'Total', checkout:'Place Order', name:'Full Name', phone:'Phone', region:'Region', city:'City', address:'Address', pay_screenshot:'Payment Screenshot', submit:'Confirm', cancel:'Cancel', bonus_title:'Bonuses', bought:'Purchased', free_books:'Free Books', next_free:'Books until free', theme:'Theme', empty_orders:'No orders yet', empty_cart:'Cart is empty' }
+};
+
+const REGIONS={
+  'Toshkent shahri':['Toshkent'],'Toshkent viloyati':['Nurafshon','Angren','Chirchiq','Olmaliq'],
+  'Samarqand viloyati':['Samarqand',"Kattaqo'rg'on",'Urgut'],'Buxoro viloyati':['Buxoro',"G'ijduvon",'Kogon'],
+  'Andijon viloyati':['Andijon','Asaka',"Oltinkul"],'Namangan viloyati':['Namangan','Chortoq','Pop'],
+  "Farg'ona viloyati":["Farg'ona","Qo'qon","Marg'ilon"],'Qashqadaryo viloyati':['Qarshi','Shahrisabz'],
+  'Surxondaryo viloyati':['Termiz','Denov'],'Xorazm viloyati':['Urganch','Xiva'],
+  'Navoiy viloyati':['Navoiy','Zarafshon'],'Jizzax viloyati':['Jizzax'],
+  'Sirdaryo viloyati':['Guliston'],"Qoraqalpog'iston":['Nukus','Beruniy']
+};
+
+// ── State ────────────────────────────────────────────────────────────
+let tg = window.Telegram?.WebApp;
+let lang = 'uz';
+let currentUser = JSON.parse(localStorage.getItem('tgUser') || 'null');
+let authToken = localStorage.getItem('tgToken') || '';
+let cart = JSON.parse(localStorage.getItem('tgCart') || '[]');
+let allBooks = [], selRating = 0, selFile = null, currentCat = 'all';
+let settings = {};
+
+// ── Init ─────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    applyTgTheme();
+  }
+  lang = localStorage.getItem('tgLang') || 'uz';
+  updateLangUI();
+  updateCartBadge();
+  await loadSettings();
+  await loadBooks();
+  if (currentUser) loadProfile();
+});
+
+function applyTgTheme() {
+  const c = tg.colorScheme;
+  if (c === 'dark') {
+    document.documentElement.style.setProperty('--bg', '#1C1F3A');
+    document.documentElement.style.setProperty('--bg2', '#252849');
+  }
+}
+
+async function loadSettings() {
+  try {
+    const r = await fetch('/api/settings');
+    const d = await r.json();
+    if (d.success) settings = d.settings;
+  } catch(e) {}
+}
+
+// ── Language ─────────────────────────────────────────────────────────
+function setLang(l, el) {
+  lang = l; localStorage.setItem('tgLang', l);
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  updateLangUI();
+}
+
+function t(key) { return T[lang]?.[key] || T.uz[key] || key; }
+
+function updateLangUI() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    el.textContent = t(key);
+  });
+}
+
+// ── Navigation ────────────────────────────────────────────────────────
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById(p + 'Page').classList.add('active');
+  event?.currentTarget?.classList.add('active');
+  if (p === 'orders') loadOrders();
+  if (p === 'leader') loadLeaderboard();
+  if (p === 'profile') loadProfile();
+  if (p === 'cart') renderCart();
+}
+
+// ── Books ─────────────────────────────────────────────────────────────
+async function loadBooks() {
+  try {
+    const r = await fetch('/api/books');
+    const d = await r.json();
+    allBooks = d.books;
+    renderTopBooks(allBooks.filter(b => b.isTop).sort((a,b) => (a.topOrder||99) - (b.topOrder||99)));
+    renderCatPills();
+    renderBooks(allBooks);
+  } catch(e) {
+    document.getElementById('booksGrid').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--hint);padding:1.5rem">Server bilan ulanib bo\'lmadi</div>';
+  }
+}
+
+function renderTopBooks(books) {
+  const el = document.getElementById('topScroll');
+  if (!books.length) { el.innerHTML = ''; return; }
+  el.innerHTML = books.map(b => `
+    <div class="top-card" onclick="openBook('${b.id}')">
+      <div class="top-cover" style="background:${b.color}">
+        <div class="top-cover-overlay"></div>
+        ${b.image ? `<img src="${b.image}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0" />` : ''}
+        <div class="top-cover-txt">${b.title}</div>
+      </div>
+      <div class="top-info">
+        <div class="top-title">${b.title}</div>
+        <div class="top-price">${b.price.toLocaleString()} so'm</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderCatPills() {
+  const cats = [...new Set(allBooks.map(b => b.category))];
+  const pills = document.getElementById('filterPills');
+  pills.innerHTML = `<button class="fpill active" onclick="setCat('all',this)">${t('all')}</button>`;
+  cats.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'fpill'; btn.textContent = c;
+    btn.onclick = () => setCat(c, btn);
+    pills.appendChild(btn);
+  });
+}
+
+function setCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.fpill').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  filterBooks();
+}
+
+function filterBooks() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let books = [...allBooks];
+  if (currentCat !== 'all') books = books.filter(b => b.category === currentCat);
+  if (q) books = books.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q));
+  renderBooks(books);
+}
+
+function renderBooks(books) {
+  const g = document.getElementById('booksGrid');
+  if (!books.length) { g.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--hint);padding:1.5rem">Topilmadi</div>`; return; }
+  g.innerHTML = books.map(b => `
+    <div class="book-card" onclick="openBook('${b.id}')">
+      <div class="book-cover" style="background:${b.color}">
+        ${b.image ? `<img class="book-cover-img" src="${b.image}" />` : `<div class="book-cover-txt">${b.title}</div>`}
+      </div>
+      <div class="book-body">
+        <div class="book-cat">${b.category}</div>
+        <div class="book-name">${b.title}</div>
+        <div class="book-author">${b.author}</div>
+        <div class="book-footer">
+          <span class="book-price">${b.price.toLocaleString()}</span>
+          <span class="book-rating">★ ${b.rating}</span>
+        </div>
+        <button class="btn-add" onclick="event.stopPropagation();addToCart(${JSON.stringify(b).replace(/"/g,'&quot;')})">${t('add_cart')}</button>
+      </div>
+    </div>`).join('');
+}
+
+// ── Book Detail Sheet ────────────────────────────────────────────────
+async function openBook(id) {
+  const book = allBooks.find(b => b.id === id); if (!book) return;
+  let revs = [];
+  try { const r = await fetch('/api/reviews/' + id); const d = await r.json(); revs = d.reviews || []; } catch(e) {}
+  const avgRating = revs.length ? (revs.reduce((s,r) => s+r.rating, 0)/revs.length).toFixed(1) : book.rating;
+
+  document.getElementById('sheetBody').innerHTML = `
+    <div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:.75rem">
+      <div class="sheet-cover" style="background:${book.color}">
+        ${book.image ? `<img src="${book.image}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"/>` : ''}
+        <div class="sheet-cover-txt">${book.title}</div>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:.3rem">${book.category}</div>
+        <div class="sheet-title">${book.title}</div>
+        <div class="sheet-author">✍️ ${book.author}</div>
+        <div class="sheet-stars">${'★'.repeat(Math.round(avgRating))}${'☆'.repeat(5-Math.round(avgRating))} <span style="font-size:.72rem;color:var(--hint);margin-left:.3rem">${avgRating} · ${revs.length}</span></div>
+        <div class="sheet-price">${book.price.toLocaleString()} so'm</div>
+        <div class="sheet-stock">✅ Stokda: ${book.stock} ta</div>
+      </div>
+    </div>
+    <p class="sheet-desc">${book.description}</p>
+    <div class="qty-row">
+      <button class="qty-btn" onclick="dQty(-1)">−</button>
+      <span class="qty-val" id="dQtyVal">1</span>
+      <button class="qty-btn" onclick="dQty(1)">+</button>
+      <button class="btn-full btn-primary" style="flex:1;margin:0" onclick="addCartSheet('${book.id}')">🛒 ${t('add_cart')}</button>
+    </div>
+    ${revs.length ? `<div style="margin-top:.75rem;font-size:.78rem;font-weight:700;margin-bottom:.5rem">💬 Sharhlar</div>${revs.slice(0,3).map(rv=>`<div style="background:var(--card);border-radius:8px;padding:.6rem;margin-bottom:.4rem"><div style="display:flex;justify-content:space-between;margin-bottom:.25rem"><span style="font-size:.75rem;font-weight:700">${rv.customerName}</span><span style="color:var(--gold);font-size:.72rem">${'★'.repeat(rv.rating)}</span></div><div style="font-size:.75rem;color:var(--hint)">${rv.comment}</div></div>`).join('')}` : ''}`;
+
+  document.getElementById('sheetOverlay').classList.add('open');
+  document.getElementById('bookSheet').classList.add('open');
+}
+
+function closeSheet() {
+  document.getElementById('sheetOverlay').classList.remove('open');
+  document.getElementById('bookSheet').classList.remove('open');
+}
+
+function dQty(d) {
+  const el = document.getElementById('dQtyVal');
+  let v = parseInt(el.textContent) + d;
+  if (v < 1) v = 1; if (v > 20) v = 20;
+  el.textContent = v;
+}
+
+function addCartSheet(id) {
+  const book = allBooks.find(b => b.id === id);
+  const qty = parseInt(document.getElementById('dQtyVal').textContent);
+  for (let i = 0; i < qty; i++) addToCart(book);
+  closeSheet();
+}
+
+// ── Cart ──────────────────────────────────────────────────────────────
+function addToCart(book) {
+  const ex = cart.find(i => i.id === book.id);
+  if (ex) ex.quantity++;
+  else cart.push({ ...book, quantity: 1 });
+  localStorage.setItem('tgCart', JSON.stringify(cart));
+  updateCartBadge();
+  showToast(`"${book.title}" qo'shildi ✓`, 'ok');
+  if (tg) tg.HapticFeedback?.notificationOccurred('success');
+}
+
+function changeQty(id, d) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  item.quantity += d;
+  if (item.quantity <= 0) cart = cart.filter(i => i.id !== id);
+  localStorage.setItem('tgCart', JSON.stringify(cart));
+  updateCartBadge();
+  renderCart();
+}
+
+function updateCartBadge() {
+  const total = cart.reduce((s, i) => s + i.quantity, 0);
+  const b = document.getElementById('cartBadge');
+  b.textContent = total; b.style.display = total > 0 ? 'grid' : 'none';
+}
+
+function renderCart() {
+  const el = document.getElementById('cartContent');
+  if (!cart.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-txt">${t('empty_cart')}</div></div>`;
+    return;
+  }
+  const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  el.innerHTML = cart.map(i => `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.85rem;margin-bottom:.6rem;display:flex;gap:.75rem;align-items:flex-start">
+      <div style="width:44px;height:62px;border-radius:4px 8px 8px 4px;background:${i.color};flex-shrink:0;display:flex;align-items:center;justify-content:center">
+        ${i.image ? `<img src="${i.image}" style="width:100%;height:100%;object-fit:cover;border-radius:4px 8px 8px 4px"/>` : `<span style="font-size:.5rem;font-weight:700;color:rgba(255,255,255,.85);text-align:center;padding:.2rem;font-family:Merriweather,serif;line-height:1.2">${i.title.slice(0,15)}</span>`}
+      </div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:.82rem;margin-bottom:.15rem">${i.title}</div>
+        <div style="font-size:.7rem;color:var(--hint);margin-bottom:.35rem">${i.author}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-weight:700;color:var(--accent);font-size:.85rem">${(i.price*i.quantity).toLocaleString()} so'm</span>
+          <div style="display:flex;align-items:center;gap:.4rem">
+            <button onclick="changeQty('${i.id}',-1)" style="width:24px;height:24px;background:var(--card);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);font-size:.85rem;display:grid;place-items:center">−</button>
+            <span style="font-weight:700;font-size:.8rem;min-width:18px;text-align:center">${i.quantity}</span>
+            <button onclick="changeQty('${i.id}',1)" style="width:24px;height:24px;background:var(--card);border:1px solid var(--border);border-radius:6px;cursor:pointer;color:var(--text);font-size:.85rem;display:grid;place-items:center">+</button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('') +
+    `<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-top:.25rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem">
+        <span style="font-size:.8rem;font-weight:700;text-transform:uppercase;color:var(--hint);letter-spacing:.05em">${t('total')}:</span>
+        <span style="font-family:Merriweather,serif;font-size:1.2rem;font-weight:700;color:var(--accent)">${total.toLocaleString()} so'm</span>
+      </div>
+      <button class="btn-full btn-primary" onclick="openCheckout()">📦 ${t('checkout')}</button>
+    </div>`;
+}
+
+// ── Orders ────────────────────────────────────────────────────────────
+async function loadOrders() {
+  const el = document.getElementById('ordersContent');
+  if (!currentUser) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🔐</div><div class="empty-txt">Buyurtmalarni ko'rish uchun kiring</div><br><button class="btn-full btn-primary" style="max-width:200px;margin:0 auto" onclick="openAuthSheet('login')">${t('login')}</button></div>`;
+    return;
+  }
+  el.innerHTML = '<div class="empty-state"><div class="spinner" style="margin:0 auto"></div></div>';
+  try {
+    const r = await fetch('/api/orders/my', { headers: { Authorization: 'Bearer ' + authToken } });
+    const d = await r.json();
+    if (!d.success) { currentUser = null; authToken = ''; localStorage.removeItem('tgUser'); localStorage.removeItem('tgToken'); loadOrders(); return; }
+
+    const orders = d.orders;
+    const l = d.loyalty;
+
+    let html = `
+      <div class="loyalty-card">
+        <div class="loyalty-title">🎁 ${t('bonus_title')}</div>
+        <div class="loyalty-nums">
+          <div class="ln-item"><span class="ln-val">${l.totalBooks}</span><span class="ln-lbl">${t('bought')}</span></div>
+          <div class="ln-item"><span class="ln-val" style="color:var(--green)">${l.available}</span><span class="ln-lbl">${t('free_books')}</span></div>
+          <div class="ln-item"><span class="ln-val" style="color:var(--gold)">${l.threshold - l.progress}</span><span class="ln-lbl">${t('next_free')}</span></div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${(l.progress/l.threshold*100)}%"></div></div>
+        <div class="progress-label">${l.progress} / ${l.threshold} kitob</div>
+      </div>`;
+
+    if (!orders.length) {
+      html += `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-txt">${t('empty_orders')}</div></div>`;
+    } else {
+      html += orders.map(o => `
+        <div class="order-card">
+          <div class="order-header">
+            <span class="order-id">№ ${o.id}</span>
+            <span class="order-date">${new Date(o.createdAt).toLocaleDateString('uz-UZ')}</span>
+          </div>
+          <div class="order-items">${o.items.map(i => i.title + '×' + i.quantity).join(', ')}</div>
+          <div class="order-footer">
+            <span class="order-price">${o.totalPrice.toLocaleString()} so'm</span>
+            <span class="status-badge s-${o.status}">${statusTxt(o.status)}</span>
+          </div>
+        </div>`).join('');
+    }
+    el.innerHTML = html;
+  } catch(e) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-txt">Xato yuz berdi</div></div>';
+  }
+}
+
+// ── Leaderboard ───────────────────────────────────────────────────────
+async function loadLeaderboard() {
+  const el = document.getElementById('leaderContent');
+  el.innerHTML = '<div class="empty-state"><div class="spinner" style="margin:0 auto"></div></div>';
+  try {
+    const r = await fetch('/api/leaderboard');
+    const d = await r.json();
+    const medals = ['🥇','🥈','🥉'];
+    el.innerHTML = d.leaderboard.length
+      ? d.leaderboard.map((u, i) => `
+          <div class="lb-item">
+            <div class="lb-rank">${medals[i] || (i+1)}</div>
+            <div class="lb-info">
+              <div class="lb-name">${u.name}</div>
+              <div class="lb-books">📚 ${u.books} ta kitob</div>
+            </div>
+            <div class="lb-spent">${u.spent.toLocaleString()} so'm</div>
+          </div>`).join('')
+      : '<div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-txt">Hali ma\'lumot yo\'q</div></div>';
+  } catch(e) {}
+}
+
+// ── Profile ───────────────────────────────────────────────────────────
+async function loadProfile() {
+  const el = document.getElementById('profileContent');
+  if (!currentUser) {
+    el.innerHTML = `
+      <div class="profile-card">
+        <div class="profile-avatar">👤</div>
+        <div class="profile-name">Mehmon</div>
+        <div class="profile-phone">Kirish qiling</div>
+      </div>
+      <button class="btn-full btn-primary" onclick="openAuthSheet('login')">${t('login')}</button>
+      <button class="btn-full btn-secondary" onclick="openAuthSheet('register')">${t('register')}</button>
+      <div style="height:.75rem"></div>
+      <div class="section-title">🎨 ${t('theme')}</div>
+      ${renderThemeGrid()}`;
+    return;
+  }
+
+  try {
+    const r = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + authToken } });
+    const d = await r.json();
+    if (!d.success) { currentUser = null; authToken = ''; localStorage.removeItem('tgUser'); localStorage.removeItem('tgToken'); loadProfile(); return; }
+    const l = d.loyalty;
+    el.innerHTML = `
+      <div class="profile-card">
+        <div class="profile-avatar">👤</div>
+        <div class="profile-name">${d.user.name}</div>
+        <div class="profile-phone">${d.user.phone}</div>
+      </div>
+      <div class="loyalty-card" style="margin-bottom:.75rem">
+        <div class="loyalty-title">🎁 Bonuslar</div>
+        <div class="loyalty-nums">
+          <div class="ln-item"><span class="ln-val">${l.totalBooks}</span><span class="ln-lbl">Kitob</span></div>
+          <div class="ln-item"><span class="ln-val" style="color:var(--green)">${l.available}</span><span class="ln-lbl">Tekin</span></div>
+          <div class="ln-item"><span class="ln-val" style="color:var(--gold)">${l.threshold-l.progress}</span><span class="ln-lbl">Qoldi</span></div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${(l.progress/l.threshold*100)}%"></div></div>
+        <div class="progress-label">${l.progress} / ${l.threshold}</div>
+      </div>
+      <div class="section-title" style="margin-bottom:.75rem">🎨 ${t('theme')}</div>
+      ${renderThemeGrid()}
+      <div style="height:.5rem"></div>
+      <button class="btn-full btn-danger" style="border:none" onclick="doLogout()">${t('logout')}</button>`;
+  } catch(e) {}
+}
+
+function renderThemeGrid() {
+  const themes = [
+    { id:'dark', label:'🌙 Qorong\'u', bg:'#1C1F3A' },
+    { id:'purple', label:'💜 Binafsha', bg:'#2D1B5E' },
+    { id:'forest', label:'🌲 O\'rmon', bg:'#0F2A1A' },
+    { id:'ocean', label:'🌊 Okean', bg:'#0A1929' },
+    { id:'warm', label:'🍁 Iliq', bg:'#2A1505' },
+    { id:'minimal', label:'⬜ Minimal', bg:'#1A1A1A' }
+  ];
+  const cur = localStorage.getItem('tgTheme') || 'dark';
+  return `<div class="theme-grid">${themes.map(th=>`
+    <div class="theme-option ${th.id===cur?'selected':''}" onclick="setTheme('${th.id}','${th.bg}')" style="background:${th.bg}">
+      <div class="theme-preview">${th.label.split(' ')[0]}</div>
+    </div>`).join('')}</div>`;
+}
+
+function setTheme(id, bg) {
+  localStorage.setItem('tgTheme', id);
+  document.documentElement.style.setProperty('--bg', bg);
+  const lighter = bg + 'CC';
+  document.documentElement.style.setProperty('--bg2', adjustColor(bg, 15));
+  loadProfile();
+  showToast('Mavzu o\'zgartirildi ✓', 'ok');
+}
+
+function adjustColor(hex, amount) {
+  const num = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, (num >> 16) + amount);
+  const g = Math.min(255, ((num >> 8) & 0xff) + amount);
+  const b = Math.min(255, (num & 0xff) + amount);
+  return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+}
+
+// ── Auth Sheet ────────────────────────────────────────────────────────
+function openAuthSheet(mode = 'login') {
+  const body = document.getElementById('authBody');
+  body.innerHTML = `
+    <div style="font-family:Merriweather,serif;font-size:1.1rem;font-weight:700;margin-bottom:1.25rem">${mode==='login'?'🔐 Kirish':'📝 Ro\'yxat'}</div>
+    <div class="auth-form" id="authFormInner">
+      ${mode==='register'?`<div class="form-group"><label class="form-label">${t('name')}</label><input class="form-input" id="af_name" placeholder="Javlon Abdullayev"/></div>`:''}
+      <div class="form-group"><label class="form-label">${t('phone')}</label><input class="form-input" id="af_phone" type="tel" placeholder="+998901234567"/></div>
+      <div class="form-group"><label class="form-label">Parol</label><input class="form-input" id="af_pass" type="password" placeholder="Parolni kiriting"/></div>
+      <button class="btn-full btn-primary" onclick="doAuth('${mode}')">${mode==='login'?t('login'):t('register')}</button>
+      <div class="auth-switch">${mode==='login'?`Akkount yo'qmi? <span onclick="openAuthSheet('register')">${t('register')}</span>`:`Akkount bormi? <span onclick="openAuthSheet('login')">${t('login')}</span>`}</div>
+    </div>`;
+  document.getElementById('authOverlay').classList.add('open');
+  document.getElementById('authSheet').classList.add('open');
+}
+
+function closeAuth() {
+  document.getElementById('authOverlay').classList.remove('open');
+  document.getElementById('authSheet').classList.remove('open');
+}
+
+async function doAuth(mode) {
+  const phone = document.getElementById('af_phone').value.trim();
+  const pass = document.getElementById('af_pass').value;
+  const name = document.getElementById('af_name')?.value.trim();
+  if (!phone || !pass) return showToast("Barcha maydonlarni to'ldiring", 'err');
+
+  const url = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
+  const body = mode === 'login' ? { phone, password: pass } : { name, phone, password: pass };
+
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (d.success) {
+      authToken = d.token; currentUser = d.user;
+      localStorage.setItem('tgToken', authToken); localStorage.setItem('tgUser', JSON.stringify(d.user));
+      closeAuth();
+      loadProfile();
+      showToast(`Xush kelibsiz, ${d.user.name}! 🎉`, 'ok');
+    } else showToast(d.message, 'err');
+  } catch(e) { showToast('Xato', 'err'); }
+}
+
+function doLogout() {
+  currentUser = null; authToken = '';
+  localStorage.removeItem('tgToken'); localStorage.removeItem('tgUser');
+  loadProfile();
+  showToast('Chiqildi', 'ok');
+}
+
+// ── Checkout Sheet ─────────────────────────────────────────────────────
+function openCheckout() {
+  if (!cart.length) return;
+  const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  const regionOpts = Object.keys(REGIONS).map(r => `<option value="${r}">${r}</option>`).join('');
+  const payCard = settings.paymentCard || '8600 0000 0000 0000';
+  const payOwner = settings.paymentOwner || '—';
+
+  document.getElementById('checkoutBody').innerHTML = `
+    <div style="font-family:Merriweather,serif;font-size:1.1rem;font-weight:700;margin-bottom:1rem">📦 ${t('checkout')}</div>
+    <div style="background:rgba(108,142,255,.1);border:1.5px solid rgba(108,142,255,.3);border-radius:10px;padding:.85rem;margin-bottom:1rem">
+      <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--accent);margin-bottom:.35rem">💳 To'lov kartasi</div>
+      <div style="font-size:1rem;font-weight:700;letter-spacing:.1em">${payCard}</div>
+      <div style="font-size:.78rem;color:var(--hint);margin-top:.15rem">${payOwner}</div>
+      <div style="font-size:.72rem;color:var(--hint);margin-top:.4rem">Jami: <strong style="color:var(--accent)">${total.toLocaleString()} so'm</strong></div>
+    </div>
+    <div class="form-group"><label class="form-label">${t('name')} *</label><input class="form-input" id="ch_name" value="${currentUser?.name||''}"/></div>
+    <div class="form-group"><label class="form-label">${t('phone')} *</label><input class="form-input" id="ch_phone" type="tel" value="${currentUser?.phone||''}"/></div>
+    <select class="region-select" id="ch_reg" onchange="loadMiniCities()">
+      <option value="">Viloyat tanlang</option>${regionOpts}
+    </select>
+    <select class="region-select" id="ch_city"><option>Avval viloyat</option></select>
+    <div class="form-group"><label class="form-label">${t('address')} *</label><input class="form-input" id="ch_addr" placeholder="Ko'cha, uy raqami"/></div>
+    <div class="upload-zone" id="ch_upzone" onclick="document.getElementById('ch_file').click()"
+         ondragover="event.preventDefault()" ondrop="miniDrop(event)">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="display:block;margin:0 auto;color:var(--hint)"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p id="ch_upTxt">${t('pay_screenshot')}</p>
+      <img id="ch_upPrev" class="upload-preview"/>
+    </div>
+    <input type="file" id="ch_file" accept="image/*" style="display:none" onchange="miniFileSelect(this)"/>
+    <button class="btn-full btn-primary" id="ch_btn" onclick="submitMiniOrder(${total})" style="margin-top:.75rem">✅ ${t('submit')}</button>`;
+
+  document.getElementById('checkoutOverlay').classList.add('open');
+  document.getElementById('checkoutSheet').classList.add('open');
+}
+
+function closeCheckout() {
+  document.getElementById('checkoutOverlay').classList.remove('open');
+  document.getElementById('checkoutSheet').classList.remove('open');
+}
+
+function loadMiniCities() {
+  const reg = document.getElementById('ch_reg').value;
+  const cities = REGIONS[reg] || [];
+  document.getElementById('ch_city').innerHTML = cities.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function miniFileSelect(inp) { if (inp.files[0]) setMiniFile(inp.files[0]); }
+function miniDrop(e) { e.preventDefault(); if (e.dataTransfer.files[0]) setMiniFile(e.dataTransfer.files[0]); }
+function setMiniFile(f) {
+  selFile = f;
+  const pr = document.getElementById('ch_upPrev');
+  pr.src = URL.createObjectURL(f); pr.style.display = 'block';
+  document.getElementById('ch_upTxt').textContent = '✅ ' + f.name;
+}
+
+async function submitMiniOrder(total) {
+  const name = document.getElementById('ch_name').value.trim();
+  const phone = document.getElementById('ch_phone').value.trim();
+  const region = document.getElementById('ch_reg').value;
+  const city = document.getElementById('ch_city').value;
+  const addr = document.getElementById('ch_addr').value.trim();
+  if (!name) return showToast('Ism kiriting', 'err');
+  if (!phone) return showToast('Telefon kiriting', 'err');
+  if (!region) return showToast('Viloyat tanlang', 'err');
+  if (!addr) return showToast('Manzil kiriting', 'err');
+  if (!selFile) return showToast("Skrinshot yuklang", 'err');
+
+  const btn = document.getElementById('ch_btn');
+  btn.disabled = true; btn.textContent = '⏳ Yuborilmoqda...';
+
+  const fd = new FormData();
+  fd.append('customerName', name); fd.append('phone', phone);
+  fd.append('region', region); fd.append('city', city);
+  fd.append('address', addr); fd.append('items', JSON.stringify(cart));
+  fd.append('totalPrice', total); fd.append('paymentScreenshot', selFile);
+  if (currentUser) fd.append('userId', currentUser.id);
+
+  try {
+    const r = await fetch('/api/orders', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (d.success) {
+      cart = []; selFile = null;
+      localStorage.setItem('tgCart', JSON.stringify(cart));
+      updateCartBadge();
+      closeCheckout();
+      if (tg) tg.HapticFeedback?.notificationOccurred('success');
+      document.getElementById('checkoutBody').innerHTML = `
+        <div style="text-align:center;padding:2rem 1rem">
+          <div style="font-size:3.5rem;margin-bottom:.75rem">🎉</div>
+          <div style="font-family:Merriweather,serif;font-size:1.2rem;font-weight:700;margin-bottom:.5rem">Qabul qilindi!</div>
+          <div style="background:rgba(108,142,255,.1);border-radius:8px;padding:.5rem 1rem;display:inline-block;color:var(--accent);font-weight:700;font-size:.95rem;margin:.5rem 0">№ ${d.orderId}</div>
+          <p style="font-size:.82rem;color:var(--hint);margin-top:.5rem">Tez orada aloqaga chiqamiz</p>
+        </div>`;
+      showToast('Buyurtma qabul qilindi! 🎉', 'ok');
+    } else { showToast(d.message, 'err'); btn.disabled = false; btn.textContent = '✅ ' + t('submit'); }
+  } catch(e) { showToast('Xato', 'err'); btn.disabled = false; btn.textContent = '✅ ' + t('submit'); }
+}
+
+// ── Utils ─────────────────────────────────────────────────────────────
+function statusTxt(s) { return {pending:'⏳ Kutilmoqda',processing:'🔄 Tayyorlanmoqda',shipped:"🚚 Yo'lda",completed:'✅ Yetkazildi',cancelled:'❌ Bekor'}[s]||s; }
+let _tt;
+function showToast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast show ' + type;
+  clearTimeout(_tt); _tt = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// Apply saved theme
+const savedTheme = localStorage.getItem('tgTheme');
+const themes = { dark:'#1C1F3A', purple:'#2D1B5E', forest:'#0F2A1A', ocean:'#0A1929', warm:'#2A1505', minimal:'#1A1A1A' };
+if (savedTheme && themes[savedTheme]) {
+  document.documentElement.style.setProperty('--bg', themes[savedTheme]);
+  document.documentElement.style.setProperty('--bg2', adjustColor(themes[savedTheme], 15));
+}
+function adjustColor(hex, amount) {
+  try {
+    const num = parseInt(hex.replace('#',''), 16);
+    const r = Math.min(255, (num >> 16) + amount);
+    const g = Math.min(255, ((num >> 8) & 0xff) + amount);
+    const b = Math.min(255, (num & 0xff) + amount);
+    return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+  } catch(e) { return hex; }
+}
+</script>
+</body>
+</html>
